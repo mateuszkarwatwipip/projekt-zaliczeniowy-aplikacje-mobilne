@@ -5,18 +5,21 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.util.Locale
 
 class AppState {
-    // Odczyt z czujnika na żywo
+    // Odczyt z czujnika na żywo; czujnik zwraca luksy.
     var currentLux by mutableFloatStateOf(0f)
     var hasSensor by mutableStateOf(true)
 
-    // Ustawienia (gotowe do podpięcia przez Część 2 i 3)
-    var isFootCandles by mutableStateOf(false) // false = LUX, true = FC
+    // Przełącznik jednostki: false = lx, true = fc.
+    var isFootCandles by mutableStateOf(false)
+
+    // Normy pozostają zapisane w luksach.
     var minNormaLux by mutableFloatStateOf(300f)
     var maxNormaLux by mutableFloatStateOf(500f)
 
-    // Stan sesji pomiarowej (odliczanie i statystyki)
+    // Stan sesji pomiarowej.
     var isMeasuring by mutableStateOf(false)
     var secondsLeft by mutableIntStateOf(10)
     var aktualnaProba by mutableIntStateOf(0)
@@ -41,12 +44,13 @@ class AppState {
     }
 
     fun formatujWartosc(): String {
-        return if (isFootCandles) {
-            String.format("%.1f", currentLux * 0.0929f)
+        val wartosc = if (isFootCandles) {
+            currentLux * 0.0929f
         } else {
-            String.format("%.1f", currentLux)
+            currentLux
         }
+        return String.format(Locale.US, "%.1f", wartosc)
     }
 
-    fun nazwaJednostki(): String = if (isFootCandles) "FC" else "LUX"
+    fun nazwaJednostki(): String = if (isFootCandles) "fc" else "lx"
 }
