@@ -2,22 +2,41 @@ package com.example.phtv1
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
 
@@ -27,80 +46,171 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK)
+        )
+
         sensorController = LightSensorController(this, appState)
 
         setContent {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp)
-            ) {
-                Row(
-                    modifier = Modifier.align(Alignment.TopStart),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("lx")
+            var showSplash by remember { mutableStateOf(true) }
+            var progress by remember { mutableFloatStateOf(0f) }
 
-                    Switch(
-                        checked = appState.isFootCandles,
-                        onCheckedChange = { wlaczone ->
-                            appState.isFootCandles = wlaczone
-                        }
+            LaunchedEffect(Unit) {
+                for (i in 1..100) {
+                    progress = i / 100f
+                    delay(20)
+                }
+                showSplash = false
+            }
+
+            if (showSplash) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.grafika_ekran),
+                        contentDescription = "Ekran ładowania",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
                     )
 
-                    Text("fc")
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 32.dp, vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Ładowanie... ${(progress * 100).toInt()}%",
+                            color = Color.White,
+                            fontSize = 14.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp),
+                            color = Color(0xFFFFD54F),
+                            trackColor = Color(0xFF333333)
+                        )
+                    }
                 }
-
-                Column(
-                    modifier = Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .navigationBarsPadding()
+                        .padding(24.dp)
                 ) {
-                    if (!appState.hasSensor) {
-                        Text(
-                            text = "Brak czujnika światła w urządzeniu!",
-                            fontSize = 20.sp
-                        )
-                    } else {
-                        Text(
-                            text = "${appState.formatujWartosc()} " +
-                                    appState.nazwaJednostki(),
-                            fontSize = 40.sp
-                        )
+                    Row(
+                        modifier = Modifier.align(Alignment.TopStart),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("lx")
 
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(
-                            text = "Pozostały czas: ${appState.secondsLeft} s",
-                            fontSize = 18.sp
+                        Switch(
+                            checked = appState.isFootCandles,
+                            onCheckedChange = { wlaczone ->
+                                appState.isFootCandles = wlaczone
+                            }
                         )
 
-                        Text(
-                            text = "Próby: ${appState.aktualnaProba} | " +
-                                    "W normie: ${appState.procentPoprawnych()}%",
-                            fontSize = 18.sp
-                        )
+                        Text("fc")
+                    }
 
-                        Spacer(modifier = Modifier.height(24.dp))
+                    Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (!appState.hasSensor) {
+                            Text(
+                                text = "Brak czujnika światła w urządzeniu!",
+                                fontSize = 20.sp
+                            )
+                        } else {
+                            Text(
+                                text = "${appState.formatujWartosc()} " +
+                                        appState.nazwaJednostki(),
+                                fontSize = 40.sp
+                            )
 
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    sensorController.startSession(10)
-                                },
-                                enabled = !appState.isMeasuring
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Text(
+                                text = appState.opisWarunkow(),
+                                fontSize = 16.sp,
+                                color = Color.Gray
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Text(
+                                text = "Pozostały czas: ${appState.secondsLeft} s",
+                                fontSize = 18.sp
+                            )
+
+                            Text(
+                                text = "Próby: ${appState.aktualnaProba} | " +
+                                        "W normie: ${appState.procentPoprawnych()}%",
+                                fontSize = 18.sp
+                            )
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text("Start (10s)")
+                                Button(
+                                    onClick = {
+                                        sensorController.startSession(10)
+                                    },
+                                    enabled = !appState.isMeasuring
+                                ) {
+                                    Text("Start (10s)")
+                                }
+
+                                Button(
+                                    onClick = {
+                                        sensorController.resetSession()
+                                    }
+                                ) {
+                                    Text("Reset")
+                                }
                             }
 
+                            Spacer(modifier = Modifier.height(12.dp))
+
                             Button(
                                 onClick = {
-                                    sensorController.resetSession()
-                                }
+                                    appState.przelaczPauze()
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (appState.isPaused) {
+                                        Color(0xFFD32F2F)
+                                    } else {
+                                        Color(0xFF2E7D32)
+                                    }
+                                )
                             ) {
-                                Text("Reset")
+                                Text(
+                                    text = if (appState.isPaused) {
+                                        "Wznów pomiar"
+                                    } else {
+                                        "Zatrzymaj (Hold)"
+                                    },
+                                    color = Color.White
+                                )
                             }
                         }
                     }

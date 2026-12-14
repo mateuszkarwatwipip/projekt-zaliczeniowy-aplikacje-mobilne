@@ -59,7 +59,7 @@ class LightSensorController(
 
     override fun onSensorChanged(event: SensorEvent?) {
         if (event?.sensor?.type == Sensor.TYPE_LIGHT) {
-            appState.currentLux = event.values[0]
+            appState.aktualizujOdczyt(event.values[0])
         }
     }
 

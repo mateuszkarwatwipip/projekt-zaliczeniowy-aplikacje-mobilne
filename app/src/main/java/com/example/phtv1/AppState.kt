@@ -15,6 +15,9 @@ class AppState {
     // Przełącznik jednostki: false = lx, true = fc.
     var isFootCandles by mutableStateOf(false)
 
+    // Tryb Hold / Pauza (zamrożenie odczytu).
+    var isPaused by mutableStateOf(false)
+
     // Normy pozostają zapisane w luksach.
     var minNormaLux by mutableFloatStateOf(300f)
     var maxNormaLux by mutableFloatStateOf(500f)
@@ -24,6 +27,26 @@ class AppState {
     var secondsLeft by mutableIntStateOf(10)
     var aktualnaProba by mutableIntStateOf(0)
     var poprawneProby by mutableIntStateOf(0)
+
+    fun przelaczPauze() {
+        isPaused = !isPaused
+    }
+
+    fun aktualizujOdczyt(noweLux: Float) {
+        if (!isPaused) {
+            currentLux = noweLux
+        }
+    }
+
+    fun opisWarunkow(): String = when {
+        currentLux < 10f -> "Bardzo ciemno (noc / mrok)"
+        currentLux < 50f -> "Ciemne pomieszczenie"
+        currentLux < 200f -> "Oświetlenie domowe"
+        currentLux < 500f -> "Biuro / miejsce do nauki"
+        currentLux < 1000f -> "Jasne wnętrze / pochmurny dzień"
+        currentLux < 10000f -> "Światło dzienne (cień)"
+        else -> "Pełne słońce"
+    }
 
     fun resetujStatystyki() {
         aktualnaProba = 0
