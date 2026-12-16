@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -47,9 +49,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val ciemnySzary = android.graphics.Color.parseColor("#141414")
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK)
+            statusBarStyle = SystemBarStyle.dark(ciemnySzary),
+            navigationBarStyle = SystemBarStyle.dark(ciemnySzary)
         )
 
         sensorController = LightSensorController(this, appState)
@@ -58,6 +61,17 @@ class MainActivity : ComponentActivity() {
             var showSplash by remember { mutableStateOf(true) }
             var progress by remember { mutableFloatStateOf(0f) }
             var showChart by remember { mutableStateOf(false) }
+
+            val bgDarkGray = Color(0xFF141414)
+            val goldColor = Color(0xFFFFD54F)
+            val darkTextOnGold = Color(0xFF141414)
+
+            val goldButtonColors = ButtonDefaults.buttonColors(
+                containerColor = goldColor,
+                contentColor = darkTextOnGold,
+                disabledContainerColor = Color(0xFF2E2E2E),
+                disabledContentColor = Color(0xFF757575)
+            )
 
             LaunchedEffect(Unit) {
                 for (i in 1..100) {
@@ -101,7 +115,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(8.dp),
-                            color = Color(0xFFFFD54F),
+                            color = goldColor,
                             trackColor = Color(0xFF333333)
                         )
                     }
@@ -110,6 +124,7 @@ class MainActivity : ComponentActivity() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .background(bgDarkGray)
                         .statusBarsPadding()
                         .navigationBarsPadding()
                         .padding(24.dp)
@@ -126,16 +141,31 @@ class MainActivity : ComponentActivity() {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("lx")
+                            Text(
+                                text = "lx",
+                                color = if (!appState.isFootCandles) goldColor else Color.Gray,
+                                fontWeight = FontWeight.Bold
+                            )
 
                             Switch(
                                 checked = appState.isFootCandles,
                                 onCheckedChange = { wlaczone ->
                                     appState.isFootCandles = wlaczone
-                                }
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = darkTextOnGold,
+                                    checkedTrackColor = goldColor,
+                                    uncheckedThumbColor = goldColor,
+                                    uncheckedTrackColor = Color(0xFF2C2C2C),
+                                    uncheckedBorderColor = Color(0xFF444444)
+                                )
                             )
 
-                            Text("fc")
+                            Text(
+                                text = "fc",
+                                color = if (appState.isFootCandles) goldColor else Color.Gray,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
 
                         PrzyciskUstawien(
@@ -153,18 +183,21 @@ class MainActivity : ComponentActivity() {
                         if (!appState.hasSensor) {
                             Text(
                                 text = "Brak czujnika światła w urządzeniu!",
-                                fontSize = 20.sp
+                                fontSize = 20.sp,
+                                color = Color.White
                             )
                         } else {
                             Text(
                                 text = "${appState.formatujWartosc()} " +
                                         appState.nazwaJednostki(),
-                                fontSize = 48.sp
+                                fontSize = 48.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
                             )
                         }
                     }
 
-                    // Dół ekranu: opcjonalny wykres + 4 równe przyciski obok siebie
+                    // Dół ekranu: opcjonalny wykres + 4 równe złote przyciski obok siebie
                     if (appState.hasSensor) {
                         Column(
                             modifier = Modifier
@@ -193,11 +226,13 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp),
-                                    contentPadding = PaddingValues(horizontal = 4.dp)
+                                    contentPadding = PaddingValues(horizontal = 4.dp),
+                                    colors = goldButtonColors
                                 ) {
                                     Text(
                                         text = "Wykres",
                                         fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
                                         maxLines = 1
                                     )
                                 }
@@ -208,11 +243,13 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp),
-                                    contentPadding = PaddingValues(horizontal = 4.dp)
+                                    contentPadding = PaddingValues(horizontal = 4.dp),
+                                    colors = goldButtonColors
                                 ) {
                                     Text(
                                         text = "Start",
                                         fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
                                         maxLines = 1
                                     )
                                 }
@@ -222,11 +259,13 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp),
-                                    contentPadding = PaddingValues(horizontal = 4.dp)
+                                    contentPadding = PaddingValues(horizontal = 4.dp),
+                                    colors = goldButtonColors
                                 ) {
                                     Text(
                                         text = "Reset",
                                         fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
                                         maxLines = 1
                                     )
                                 }
@@ -237,19 +276,20 @@ class MainActivity : ComponentActivity() {
                                         .weight(1f)
                                         .height(48.dp),
                                     contentPadding = PaddingValues(horizontal = 4.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (appState.isPaused) {
-                                            Color(0xFFD32F2F)
-                                        } else {
-                                            Color(0xFF2E7D32)
-                                        }
-                                    )
+                                    colors = if (appState.isPaused) {
+                                        ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFFD32F2F),
+                                            contentColor = Color.White
+                                        )
+                                    } else {
+                                        goldButtonColors
+                                    }
                                 ) {
                                     Text(
                                         text = if (appState.isPaused) "Wznów" else "Hold",
                                         fontSize = 13.sp,
-                                        maxLines = 1,
-                                        color = Color.White
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
                                     )
                                 }
                             }
